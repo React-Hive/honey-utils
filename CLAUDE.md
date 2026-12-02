@@ -52,7 +52,7 @@ both do.
 | Arrays | `array/` | `isArray`, `isEmptyArray`, `compact`, `unique`, `hasUniqueValues`, `chunk`, `difference`, `intersection`, `toggleArrayItem`, `getAdjacentItems`, `toMapBy`, `pipe`, `compose` |
 | Async | `async/` | `delay`, `timeout`, `retry`, `isPromise`, `runParallel` / `runSequential`, `filterParallel` / `filterSequential`, `someAsync`, `everyAsync`, `reduceAsync`, `findAsync` |
 | Functions | `function/` | `noop`, `not`, `once`, `isFunction`, `invokeIfFunction` |
-| Strings | `string/` | `isString`, `isNilOrEmptyString`, `toKebabCase`, `camelToDashCase`, `camelToWords`, `splitStringIntoWords`, `getWordsInitials`, `splitMapJoin`, `findCharIndices`, `forEachChar`, `parseFileName` |
+| Strings | `string/` | `isString`, `isNilOrEmptyString`, `includesIgnoreCase`, `toKebabCase`, `camelToDashCase`, `camelToWords`, `splitStringIntoWords`, `getWordsInitials`, `splitMapJoin`, `findCharIndices`, `forEachChar`, `parseFileName` |
 | Math | `math/` | `clamp`, `hashString`, `calculateEuclideanDistance`, `calculateMovingSpeed`, `calculatePercentage` |
 | Geometry | `geometry/` | `applyInertiaStep`, `resolveBoundedDelta`, `calculateCenterOffset`, `clampOffsetToOverflow` |
 | Intersection | `intersection/` | `getDOMRectIntersectionRatio`, `resolveAxisDelta` |

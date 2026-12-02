@@ -4,6 +4,7 @@ export * from './camel-to-dash-case';
 export * from './camel-to-words';
 export * from './split-string-into-words';
 export * from './is-nil-or-empty-string';
+export * from './includes-ignore-case';
 export * from './parse-file-name';
 export * from './find-char-indices';
 export * from './for-each-char';

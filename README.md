@@ -53,6 +53,7 @@ import * as HoneyUtils from '@react-hive/honey-utils';
 import {
     isString,
     isNilOrEmptyString,
+    includesIgnoreCase,
     toKebabCase,
     camelToDashCase,
     splitStringIntoWords,
@@ -75,6 +76,14 @@ isNilOrEmptyString('');
 isNilOrEmptyString(null);
 // ➜ true
 isNilOrEmptyString('hello');
+// ➜ false
+
+/**
+ * Check if a string contains another, whatever its case
+ */
+includesIgnoreCase('Bambu Lab', 'bambu');
+// ➜ true
+includesIgnoreCase('Bambu Lab', 'creality');
 // ➜ false
 
 /**
@@ -766,6 +775,7 @@ function divide(a: number, b: number): number {
 
 - `isString(value: unknown): value is string` - Checks if a value is a `string`.
 - `isNilOrEmptyString(value: unknown): value is null | undefined | ''` - Checks if a value is `null`, `undefined`, or an empty string.
+- `includesIgnoreCase(text: string, query: string): boolean` - Checks whether a string contains another whatever the case of either, lower-casing both as `toLowerCase` does in every locale. An empty query is found in every string.
 - `toKebabCase(input: string): string` - Converts a string to kebab-case.
 - `camelToDashCase(input: string): string` - Converts camelCase to dash-case.
 - `splitStringIntoWords(input: string): string[]` - Splits a string into an array of words.
