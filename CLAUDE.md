@@ -16,31 +16,29 @@ they can be, and safe to import anywhere.
 
 ```bash
 pnpm test              # vitest, single run (watch is disabled in vitest.config.ts)
-pnpm build             # webpack -> dist/ (ESM + CJS + dev CJS + .d.ts)
+pnpm build             # vite + tsc -> dist/ (ESM + CJS + dev CJS + .d.ts)
+pnpm typecheck         # tsc --noEmit, specs included
+pnpm lint              # oxlint
+pnpm format            # oxfmt, writes; `pnpm format:check` only reports
 pnpm clean             # rm -rf dist coverage
 ```
 
 Run one file or one test: `pnpm test src/array/__tests__/to-map-by.spec.ts` / `pnpm test -t "name"`.
-Type-check the library with `tsc --noEmit -p tsconfig.build.json` (it leaves the specs out); `tsc
---noEmit -p tsconfig.json` checks the specs too, which is the only thing that checks a spec's
-`@ts-expect-error` lines - vitest does not type-check.
+`pnpm typecheck` is the only thing that checks a spec's `@ts-expect-error` lines: vitest does not
+type-check, and the build's own `tsc` leaves the specs out.
 
 `pnpm exec` and `pnpm <script>` first run `pnpm install` when `package.json` or the lockfile has
-changed, so prefer `./node_modules/.bin/<tool>` (vitest, tsc, eslint, prettier) while either has
+changed, so prefer `./node_modules/.bin/<tool>` (vitest, tsc, oxlint, oxfmt) while either has
 edits in progress.
 
-There is an `eslint.config.mjs` (`@eslint/js` recommended + typescript-eslint `strict`) but **no lint
-script** — run `./node_modules/.bin/eslint src`. `src` has six errors as it stands (`any` in
-`function.ts` and `guards.ts`, an unused `_` in `tree/flatten-tree.ts`), so lint the files you
-change. Prettier (`.prettierrc`): `printWidth: 100`, single
-quotes, semicolons, `arrowParens: avoid`. `README.md` is not Prettier-clean as it stands; format the
-lines you add, not the whole file.
+`.oxlintrc.json` names every rule and turns the categories off, so an upgrade of Oxlint brings none
+of its own. Oxfmt (`.oxfmtrc.json`): `printWidth: 100`, single quotes, semicolons,
+`arrowParens: avoid`; Markdown is laid out by hand and ignored. Nothing runs the lint, the format
+check or the full type check on a release: run them before one.
 
 pnpm only. Files whose names start with `~` (`~functions.ts`) are gitignored scratch.
 
-TypeScript stays on 6.x: TypeScript 7 is the native port, whose package no longer exposes the
-compiler API that ts-loader builds with, and typescript-eslint supports `<6.1`. Move to 7 when
-both do.
+TypeScript is 7, the native compiler, whose package has no compiler API for a tool to build on.
 
 ## Module map (`src/`)
 
@@ -89,8 +87,8 @@ both do.
   alone, so a spec beside its source would be compiled into `dist` and published.
 - **The declarations import relatively.** `tsc` writes the `~/` alias into the `.d.ts` files as it
   found it in the source, which a consumer would resolve against its own `~`, or not at all - and
-  under `skipLibCheck` the type then falls to `any`. `RewriteDeclarationAliasesPlugin` in
-  `webpack.config.mjs` rewrites every alias in an emitted `.d.ts` to its relative path; after a build,
+  under `skipLibCheck` the type then falls to `any`. `scripts/relative-declaration-imports.mjs`, which
+  `pnpm build` runs after `tsc`, rewrites every alias in an emitted `.d.ts` to its relative path; after a build,
   `grep -rl "'~/" dist --include='*.d.ts'` finds nothing.
 
 ## Conventions
@@ -103,8 +101,8 @@ both do.
   the language needs it: `assert` for its `asserts condition` signature, and overloads.
 - **Imports:** another area through its barrel with the `~` alias (`import { delay } from
   '~/async'`), the same area relatively (`'./split-string-into-words'`), types with `import type`
-  (`import type { Nullable } from '~/types'`). The alias is set in `tsconfig.json`, webpack and
-  vitest alike.
+  (`import type { Nullable } from '~/types'`). The alias is set in `tsconfig.json`, which the
+  build reads too, and in `vitest.config.ts`.
 - **`Nullable<T>` from `~/types`** for anything that may be null.
 - **JSDoc is documentation.** Every export carries a one-line summary, the detail a caller needs,
   `@template`, `@param name - …`, `@returns` and a ```` ```ts ```` `@example`; an options interface
@@ -131,10 +129,12 @@ both do.
 
 ## Build & release
 
-- `webpack.config.mjs` emits three bundles from `src/index.ts`, all with source maps:
-  `dist/index.mjs` (ESM), `dist/index.cjs` (CJS) and `dist/index.dev.cjs` (development CJS).
-  `README.md` and `LICENSE` are copied into `dist/`; the declarations come from `tsconfig.build.json`
-  through ts-loader, their `~/` imports made relative on the way out.
+- `vite.config.ts` emits three bundles from `src/index.ts`, all with source maps, in two runs and in
+  this order: `vite build` empties `dist/` and writes `index.mjs` (ESM) and `index.cjs` (CJS), then
+  `vite build --mode development` adds `index.dev.cjs`.
+- Vite checks no types: `tsc --project tsconfig.build.json`, the build's next step, does, and it
+  writes the declarations alone. Their `~/` imports are then made relative, and `README.md` and
+  `LICENSE` copied into `dist/`.
 - `prepublishOnly` runs `CI=1 pnpm clean && pnpm test && pnpm build` - a failing test blocks the
   publish.
 - **Publishing is pushing `main` to the `release` branch** (`git push origin main` then `git push

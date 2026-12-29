@@ -18,7 +18,7 @@ export const noop = () => {};
  *
  * @returns `true` if the value is a function; otherwise, `false`.
  */
-// eslint-disable-next-line @typescript-eslint/no-unsafe-function-type -- what `typeof value === 'function'` narrows `unknown` to
+// oxlint-disable-next-line typescript/no-unsafe-function-type -- what `typeof value === 'function'` narrows `unknown` to
 export const isFunction = (value: unknown): value is Function => typeof value === 'function';
 
 /**
@@ -40,7 +40,7 @@ export const isFunction = (value: unknown): value is Function => typeof value ==
  * ```
  */
 export const not =
-  <Args extends unknown[]>(fn: (...args: Args) => any): ((...args: Args) => boolean) =>
+  <Args extends unknown[]>(fn: (...args: Args) => unknown): ((...args: Args) => boolean) =>
   (...args: Args) =>
     !fn(...args);
 
@@ -63,13 +63,14 @@ export const not =
  *          execute `fn` only on the first call and return the cached result
  *          thereafter.
  */
+// oxlint-disable-next-line typescript/no-explicit-any -- `unknown` arguments would refuse a function with typed ones
 export const once = <T extends (...args: any[]) => any>(fn: T): T => {
   let called = false;
   let result: ReturnType<T>;
   let hasThrown = false;
   let error: unknown;
 
-  return function (this: any, ...args: Parameters<T>) {
+  return function (this: unknown, ...args: Parameters<T>) {
     if (!called) {
       called = true;
 
